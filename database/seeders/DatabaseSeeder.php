@@ -2,25 +2,20 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
-// use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
     /**
-     * Seed the application's database.
+     * Sitenin tamamını doldurur. Kullanıcılara ve rollere dokunmaz, tekrar çalıştırılabilir.
+     *
+     * Yalnızca site içeriği için: php artisan db:seed --class=SiteSeeder
      */
     public function run(): void
     {
         $this->call([
-            MealCategorySeeder::class,
-            MealSeeder::class,
-            AboutSeeder::class,
-            ServiceSeeder::class,
-            TestimonialSeeder::class,
-            CategorySeeder::class,
-            BlogSeeder::class,
+            SiteSeeder::class,
+            DemoSeeder::class,
         ]);
     }
 }

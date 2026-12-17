@@ -102,8 +102,9 @@ class BookAppointmentService
                     }
                 }
 
+                // Bitiş tarihi girilmemiş tek seferlik blok yalnızca o günü kapatır.
                 if (!$schedule->is_recurring) {
-                    return ($date >= $startDate && (!$endDate || $date <= $endDate));
+                    return $date >= $startDate && $date <= ($endDate ?? $startDate);
                 }
 
                 return false;

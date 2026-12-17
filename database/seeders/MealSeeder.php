@@ -132,7 +132,7 @@ class MealSeeder extends Seeder
 
             if ($category) {
                 collect($categoryMeals)->each(function ($mealData) use ($category) {
-                    $category->meals()->create($mealData);
+                    $category->meals()->firstOrCreate(['name' => $mealData['name']], $mealData);
                 });
             }
         });

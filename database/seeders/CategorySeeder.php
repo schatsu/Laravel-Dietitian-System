@@ -44,6 +44,6 @@ class CategorySeeder extends Seeder
             ],
         ];
 
-        collect($categories)->each(fn($category) => Category::query()->create($category));
+        collect($categories)->each(fn($category) => Category::query()->firstOrCreate(['slug' => $category['slug']], $category));
     }
 }

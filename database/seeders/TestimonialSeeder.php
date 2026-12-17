@@ -65,7 +65,10 @@ class TestimonialSeeder extends Seeder
         ];
 
         foreach ($testimonials as $testimonial) {
-            Testimonial::query()->create($testimonial);
+            Testimonial::query()->firstOrCreate(
+                ['client_name' => $testimonial['client_name'], 'review' => $testimonial['review']],
+                $testimonial,
+            );
         }
     }
 }

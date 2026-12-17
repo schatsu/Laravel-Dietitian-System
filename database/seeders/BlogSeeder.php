@@ -5,10 +5,13 @@ namespace Database\Seeders;
 use App\Models\Blog;
 use App\Models\Category;
 use App\Enums\BlogStatusEnum;
+use Database\Seeders\Concerns\AttachesSeedImages;
 use Illuminate\Database\Seeder;
 
 class BlogSeeder extends Seeder
 {
+    use AttachesSeedImages;
+
     /**
      * Run the database seeds.
      */
@@ -22,6 +25,8 @@ class BlogSeeder extends Seeder
         $blogs = collect([
             [
                 'title' => 'Dengeli Beslenme Nedir? Sağlıklı Yaşam İçin 10 Altın Kural',
+                'image' => 'blog-dengeli-beslenme.jpg',
+                'tags' => ['Dengeli Beslenme', 'Sağlıklı Yaşam'],
                 'status' => BlogStatusEnum::ACTIVE,
                 'description' => 'Dengeli beslenme ile ilgili bilmeniz gereken her şey ve sağlıklı yaşam için pratik öneriler.',
                 'content' => '<h2>Dengeli Beslenme Nedir?</h2>
@@ -51,6 +56,8 @@ class BlogSeeder extends Seeder
             ],
             [
                 'title' => 'Kilo Vermenin Bilimsel Yolları: Sağlıklı ve Kalıcı Zayıflama',
+                'image' => 'blog-kilo-verme.jpg',
+                'tags' => ['Kilo Verme', 'Sağlıklı Yaşam'],
                 'status' => BlogStatusEnum::ACTIVE,
                 'description' => 'Kilo vermek için bilimsel ve sağlıklı yöntemler. Kalıcı sonuçlar için diyetisyen önerileri.',
                 'content' => '<h2>Sağlıklı Kilo Verme</h2>
@@ -86,6 +93,8 @@ class BlogSeeder extends Seeder
             ],
             [
                 'title' => 'Kahvaltının Önemi: Günün En Önemli Öğünü Nasıl Olmalı?',
+                'image' => 'blog-kahvalti.jpg',
+                'tags' => ['Kahvaltı', 'Dengeli Beslenme'],
                 'status' => BlogStatusEnum::ACTIVE,
                 'description' => 'Kahvaltının sağlık üzerindeki etkileri ve ideal kahvaltı önerileri.',
                 'content' => '<h2>Kahvaltı Neden Önemlidir?</h2>
@@ -123,6 +132,8 @@ class BlogSeeder extends Seeder
             ],
             [
                 'title' => 'Protein Tozu Kullanmalı mıyım? Spor ve Beslenme Rehberi',
+                'image' => 'blog-protein-tozu.jpg',
+                'tags' => ['Protein', 'Spor Beslenmesi'],
                 'status' => BlogStatusEnum::ACTIVE,
                 'description' => 'Protein tozunun faydaları, zararları ve doğru kullanımı hakkında bilmeniz gerekenler.',
                 'content' => '<h2>Protein Tozu Nedir?</h2>
@@ -166,6 +177,8 @@ class BlogSeeder extends Seeder
             ],
             [
                 'title' => 'Detoks Diyetleri: Gerçekten İşe Yarıyor mu?',
+                'image' => 'blog-detoks.jpg',
+                'tags' => ['Detoks', 'Kilo Verme'],
                 'status' => BlogStatusEnum::ACTIVE,
                 'description' => 'Detoks diyetleri hakkında bilimsel gerçekler ve sağlıklı alternatifler.',
                 'content' => '<h2>Detoks Diyeti Nedir?</h2>
@@ -210,6 +223,8 @@ class BlogSeeder extends Seeder
             ],
             [
                 'title' => 'Yulaf Ezmeli Pancake Tarifi: Sağlıklı ve Pratik Kahvaltı',
+                'image' => 'blog-yulaf-pancake.jpg',
+                'tags' => ['Tarif', 'Kahvaltı'],
                 'status' => BlogStatusEnum::ACTIVE,
                 'description' => 'Protein açısından zengin, sağlıklı ve lezzetli yulaf ezmeli pancake tarifi.',
                 'content' => '<h2>Sağlıklı Yulaf Pancake</h2>
@@ -263,8 +278,157 @@ class BlogSeeder extends Seeder
                 'seo_title' => 'Yulaf Ezmeli Pancake Tarifi | Sağlıklı Kahvaltı',
                 'seo_description' => 'Protein açısından zengin, sağlıklı ve lezzetli yulaf ezmeli pancake tarifi. Diyetisyen onaylı, pratik kahvaltı tarifi.',
             ],
+            [
+                'title' => 'Günde Ne Kadar Su İçmeliyiz?',
+                'image' => 'blog-su-tuketimi.jpg',
+                'tags' => ['Su Tüketimi', 'Sağlıklı Yaşam'],
+                'status' => BlogStatusEnum::ACTIVE,
+                'description' => 'Günlük su ihtiyacınızı etkileyen etkenler ve su içmeyi alışkanlık hâline getirmenin yolları.',
+                'content' => '<h2>Su İhtiyacı Kişiden Kişiye Değişir</h2>
+<p>Herkes için geçerli tek bir rakam yoktur. Yaş, vücut ağırlığı, hareket düzeyi, hava sıcaklığı ve sağlık durumu ihtiyacı değiştirir. Yetişkinler için yiyeceklerden gelen su dâhil günlük toplam sıvı alımı kadınlarda yaklaşık 2 litre, erkeklerde yaklaşık 2,5 litre olarak önerilir.</p>
+
+<h3>Yeterli İçtiğinizi Nasıl Anlarsınız?</h3>
+<ul>
+<li>İdrar renginin açık sarı olması genellikle yeterli sıvı aldığınızı gösterir.</li>
+<li>Koyu renkli idrar, baş ağrısı, ağız kuruluğu ve yorgunluk susuzluğun belirtisi olabilir.</li>
+</ul>
+
+<h3>Su İçmeyi Kolaylaştıran Öneriler</h3>
+<ol>
+<li>Güne bir bardak su ile başlayın.</li>
+<li>Masanızda ve çantanızda su bulundurun.</li>
+<li>Her öğünde bir bardak su için.</li>
+<li>Limon, nane veya salatalık dilimleriyle tat katın.</li>
+<li>Egzersiz ve sıcak havalarda miktarı artırın.</li>
+</ol>
+
+<h3>Kimler Dikkatli Olmalı?</h3>
+<p>Kalp yetmezliği veya böbrek hastalığı olanlarda sıvı kısıtlaması gerekebilir. Bu durumda ne kadar su içeceğinizi doktorunuz belirlemelidir.</p>',
+                'category_id' => $healthyLifeCategory?->id,
+                'is_featured' => false,
+                'order' => 7,
+                'seo_title' => 'Günde Ne Kadar Su İçmeliyiz? | Günlük Su İhtiyacı',
+                'seo_description' => 'Günlük su ihtiyacınızı etkileyen etkenler, yetersiz sıvı alımının belirtileri ve su içmeyi kolaylaştıran öneriler.',
+            ],
+            [
+                'title' => 'Süzme Mercimek Çorbası Tarifi: Hafif ve Doyurucu',
+                'image' => 'blog-mercimek-corbasi.jpg',
+                'tags' => ['Tarif', 'Çorba'],
+                'status' => BlogStatusEnum::ACTIVE,
+                'description' => 'Lif ve bitkisel protein kaynağı, az yağlı klasik mercimek çorbası tarifi.',
+                'content' => '<h2>Süzme Mercimek Çorbası</h2>
+<p>Kırmızı mercimek, lif ve bitkisel protein içeren ekonomik bir besindir. Bu tarifte yağ miktarı azaltılmış, kıvam un yerine sebzeyle sağlanmıştır.</p>
+
+<h3>Malzemeler (4 Porsiyon)</h3>
+<ul>
+<li>1 su bardağı kırmızı mercimek</li>
+<li>1 adet orta boy soğan</li>
+<li>1 adet havuç</li>
+<li>1 adet küçük patates</li>
+<li>1 yemek kaşığı zeytinyağı</li>
+<li>6 su bardağı su</li>
+<li>Kimyon, karabiber ve az miktarda tuz</li>
+</ul>
+
+<h3>Yapılışı</h3>
+<ol>
+<li>Soğanı zeytinyağında kısık ateşte yumuşatın.</li>
+<li>Doğranmış havuç ve patatesi ekleyip 2 dakika çevirin.</li>
+<li>Yıkanmış mercimeği ve suyu ilave edin.</li>
+<li>Sebzeler yumuşayana kadar yaklaşık 25 dakika pişirin.</li>
+<li>Blenderdan geçirin, baharatları ekleyip bir taşım daha kaynatın.</li>
+</ol>
+
+<h3>Diyetisyen Notu</h3>
+<p>Üzerine limon sıkmak, C vitamini sayesinde mercimekteki demirin emilimini destekler. Yanına bir dilim tam buğday ekmeği ve salata eklerseniz hafif bir akşam öğünü olur.</p>',
+                'category_id' => $recipesCategory?->id,
+                'is_featured' => false,
+                'order' => 8,
+                'seo_title' => 'Süzme Mercimek Çorbası Tarifi | Hafif ve Sağlıklı',
+                'seo_description' => 'Az yağlı, lif ve bitkisel protein içeren süzme mercimek çorbası tarifi ve diyetisyen önerileri.',
+            ],
+            [
+                'title' => 'Sağlıklı Ara Öğün Fikirleri: 8 Pratik Öneri',
+                'image' => 'blog-ara-ogun.jpg',
+                'tags' => ['Ara Öğün', 'Dengeli Beslenme'],
+                'status' => BlogStatusEnum::ACTIVE,
+                'description' => 'İşte, okulda veya evde kolayca hazırlayabileceğiniz dengeli ara öğün seçenekleri.',
+                'content' => '<h2>Ara Öğün Şart mı?</h2>
+<p>Ara öğün herkes için zorunlu değildir. Ana öğünler arasında uzun süre kalıyorsanız veya akşama çok acıkarak giriyorsanız, iyi seçilmiş bir ara öğün porsiyon kontrolünü kolaylaştırır.</p>
+
+<h3>8 Pratik Öneri</h3>
+<ol>
+<li>1 kase yoğurt ve birkaç yaban mersini</li>
+<li>1 adet elma ve 8-10 adet çiğ badem</li>
+<li>1 dilim tam buğday ekmeği ve beyaz peynir</li>
+<li>Havuç ve salatalık dilimleri, yanında yoğurtlu sos</li>
+<li>1 bardak kefir</li>
+<li>1 adet haşlanmış yumurta ve domates</li>
+<li>2-3 adet kuru kayısı ve 2 tam ceviz</li>
+<li>1 küçük muz ve 1 tatlı kaşığı şekersiz fıstık ezmesi</li>
+</ol>
+
+<h3>Seçim Yaparken</h3>
+<ul>
+<li>Protein veya sağlıklı yağ ile lifi bir araya getirmek tokluğu uzatır.</li>
+<li>Kuruyemişi paketten değil, küçük bir kaseye ayırarak yiyin.</li>
+<li>"Diyet" yazan paketli ürünlerin etiketini kontrol edin.</li>
+</ul>
+
+<p>Besin alerjiniz varsa önerileri kendinize uygun seçeneklerle değiştirin.</p>',
+                'category_id' => $nutritionCategory?->id,
+                'is_featured' => false,
+                'order' => 9,
+                'seo_title' => 'Sağlıklı Ara Öğün Fikirleri | 8 Pratik Öneri',
+                'seo_description' => 'Tok tutan, hazırlaması kolay 8 sağlıklı ara öğün önerisi ve seçim yaparken dikkat edilecek noktalar.',
+            ],
+            [
+                'title' => 'Antrenman Öncesi ve Sonrası Ne Yemeli?',
+                'image' => 'blog-antrenman-beslenmesi.jpg',
+                'tags' => ['Spor Beslenmesi', 'Protein'],
+                'status' => BlogStatusEnum::ACTIVE,
+                'description' => 'Egzersiz performansını ve toparlanmayı destekleyen öğün zamanlaması ve örnekler.',
+                'content' => '<h2>Zamanlama Neden Önemli?</h2>
+<p>Antrenmandan önce yenen öğün enerji sağlar, sonrasında yenen öğün ise kas onarımını ve enerji depolarının yenilenmesini destekler. Yine de en belirleyici olan, gün boyunca aldığınız toplam enerji ve proteindir.</p>
+
+<h3>Antrenmandan Önce</h3>
+<ul>
+<li><strong>2-3 saat önce:</strong> Karbonhidrat ve protein içeren bir ana öğün. Örneğin tavuk, bulgur pilavı ve salata.</li>
+<li><strong>30-60 dakika önce:</strong> Sindirimi kolay küçük bir ara öğün. Örneğin bir muz.</li>
+</ul>
+
+<h3>Antrenmandan Sonra</h3>
+<p>İlk birkaç saat içinde protein ve karbonhidratı bir araya getiren bir öğün yeterlidir:</p>
+<ul>
+<li>Yumurtalı tam buğday sandviç ve ayran</li>
+<li>Izgara balık, patates ve yeşil salata</li>
+<li>Yoğurt, yulaf ve meyve</li>
+</ul>
+
+<h3>Sıvı Alımı</h3>
+<p>Antrenman boyunca küçük yudumlarla su için. Bir saati aşan yoğun ve terli egzersizlerde kaybedilen minerallerin de yerine konması gerekebilir.</p>
+
+<p>Branşınıza ve hedefinize uygun miktarlar için kişisel bir plan hazırlanması en doğrusudur.</p>',
+                'category_id' => $sportsCategory?->id,
+                'is_featured' => false,
+                'order' => 10,
+                'seo_title' => 'Antrenman Öncesi ve Sonrası Beslenme Rehberi',
+                'seo_description' => 'Antrenman öncesi ve sonrası ne yemeli, ne zaman yemeli? Örnek öğünler ve sıvı alımı önerileri.',
+            ],
         ]);
 
-        $blogs->each(fn($blog) => Blog::query()->create($blog));
+        $blogs->each(function (array $data) {
+            $image = $data['image'];
+            $tags = $data['tags'];
+            unset($data['image'], $data['tags']);
+
+            $blog = Blog::query()->firstOrCreate(['title' => $data['title']], $data);
+
+            if ($blog->tagsWithType('blog_tags')->isEmpty()) {
+                $blog->syncTagsWithType($tags, 'blog_tags');
+            }
+
+            $this->attachImage($blog, $image, 'blogs');
+        });
     }
 }

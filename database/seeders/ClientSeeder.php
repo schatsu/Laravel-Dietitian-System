@@ -14,22 +14,26 @@ use App\Models\ClientMedicalProfile;
 use App\Models\ClientNutritionProfile;
 use App\Models\ClientPhysicalProfile;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
 
 class ClientSeeder extends Seeder
 {
     /**
-     * Run the database seeds.
+     * Örnek danışanlar (hepsi @example.com adresli). Gerçek danışan kaydı varsa hiçbir şey eklemez.
      */
     public function run(): void
     {
+        if (Client::query()->exists()) {
+            $this->command?->info('Danışan kayıtları mevcut, örnek danışanlar atlandı.');
+
+            return;
+        }
+
         $clientsData = [
             [
                 'first_name' => 'Elif',
                 'last_name' => 'Kaya',
-                'email' => 'elif.kaya@mail.com',
-                'phone' => '05321234567',
+                'email' => 'elif.kaya@example.com',
+                'phone' => '(500) 000 00 01',
                 'occupation' => 'Yazılım Mühendisi',
                 'age' => 28,
                 'gender' => GenderEnum::FEMALE,
@@ -51,7 +55,7 @@ class ClientSeeder extends Seeder
                     'initial_weight' => 60.5, 'initial_height' => 170, 'target_weight' => 58, 'goal_type' => GoalTypeEnum::WEIGHT_LOSS,
                 ],
                 'lifestyle' => [
-                    'activity_level' => ClientActivityLevelEnum::SEDENTARY, 'sleep_hours' => 7, 'water_intake' => '2.5 Litre',
+                    'activity_level' => ClientActivityLevelEnum::SEDENTARY, 'sleep_hours' => 7, 'water_intake' => '2.5',
                     'smoking_status' => ClientSmokingStatusEnum::NON_SMOKER, 'alcohol_consumption' => ClientAlcoholConsumptionEnum::OCCASIONAL,
                     'extra_notes' => 'Haftada 2-3 gün yürüyüş yapıyor.',
                 ]
@@ -59,8 +63,8 @@ class ClientSeeder extends Seeder
             [
                 'first_name' => 'Mehmet',
                 'last_name' => 'Öztürk',
-                'email' => 'mehmet.ozturk@mail.com',
-                'phone' => '05412345678',
+                'email' => 'mehmet.ozturk@example.com',
+                'phone' => '(500) 000 00 02',
                 'occupation' => 'Mimar',
                 'age' => 35,
                 'gender' => GenderEnum::MALE,
@@ -82,7 +86,7 @@ class ClientSeeder extends Seeder
                     'initial_weight' => 85, 'initial_height' => 180, 'target_weight' => 85, 'goal_type' => GoalTypeEnum::WEIGHT_MAINTENANCE,
                 ],
                 'lifestyle' => [
-                    'activity_level' => ClientActivityLevelEnum::LIGHT, 'sleep_hours' => 6, 'water_intake' => '1.5 Litre',
+                    'activity_level' => ClientActivityLevelEnum::LIGHT, 'sleep_hours' => 6, 'water_intake' => '1.5',
                     'smoking_status' => ClientSmokingStatusEnum::OCCASIONAL, 'alcohol_consumption' => ClientAlcoholConsumptionEnum::OCCASIONAL,
                     'extra_notes' => 'İş yoğunluğu nedeniyle uyku düzeni bazen bozuluyor.',
                 ]
@@ -90,8 +94,8 @@ class ClientSeeder extends Seeder
             [
                 'first_name' => 'Ayşe',
                 'last_name' => 'Demir',
-                'email' => 'ayse.demir@mail.com',
-                'phone' => '05053456789',
+                'email' => 'ayse.demir@example.com',
+                'phone' => '(500) 000 00 03',
                 'occupation' => 'Diş Hekimi',
                 'age' => 45,
                 'gender' => GenderEnum::FEMALE,
@@ -113,7 +117,7 @@ class ClientSeeder extends Seeder
                     'initial_weight' => 70, 'initial_height' => 165, 'target_weight' => 65, 'goal_type' => GoalTypeEnum::HEALTHY_NUTRITION,
                 ],
                 'lifestyle' => [
-                    'activity_level' => ClientActivityLevelEnum::LIGHT, 'sleep_hours' => 7, 'water_intake' => '2 Litre',
+                    'activity_level' => ClientActivityLevelEnum::LIGHT, 'sleep_hours' => 7, 'water_intake' => '2',
                     'smoking_status' => ClientSmokingStatusEnum::NON_SMOKER, 'alcohol_consumption' => ClientAlcoholConsumptionEnum::NONE,
                     'extra_notes' => 'Haftada bir pilates dersi alıyor.',
                 ]
@@ -121,8 +125,8 @@ class ClientSeeder extends Seeder
             [
                 'first_name' => 'Mustafa',
                 'last_name' => 'Yılmaz',
-                'email' => 'mustafa.yilmaz@mail.com',
-                'phone' => '05544567890',
+                'email' => 'mustafa.yilmaz@example.com',
+                'phone' => '(500) 000 00 04',
                 'occupation' => 'Avukat',
                 'age' => 52,
                 'gender' => GenderEnum::MALE,
@@ -144,7 +148,7 @@ class ClientSeeder extends Seeder
                     'initial_weight' => 95, 'initial_height' => 175, 'target_weight' => 88, 'goal_type' => GoalTypeEnum::WEIGHT_LOSS,
                 ],
                 'lifestyle' => [
-                    'activity_level' => ClientActivityLevelEnum::SEDENTARY, 'sleep_hours' => 5, 'water_intake' => '1 Litre',
+                    'activity_level' => ClientActivityLevelEnum::SEDENTARY, 'sleep_hours' => 5, 'water_intake' => '1',
                     'smoking_status' => ClientSmokingStatusEnum::REGULAR, 'alcohol_consumption' => ClientAlcoholConsumptionEnum::REGULAR,
                     'extra_notes' => 'Hafta sonu tenis oynamaya çalışıyor.',
                 ]
@@ -152,8 +156,8 @@ class ClientSeeder extends Seeder
             [
                 'first_name' => 'Zeynep',
                 'last_name' => 'Çelik',
-                'email' => 'zeynep.celik@mail.com',
-                'phone' => '05355678901',
+                'email' => 'zeynep.celik@example.com',
+                'phone' => '(500) 000 00 05',
                 'occupation' => 'İç Mimar',
                 'age' => 31,
                 'gender' => GenderEnum::FEMALE,
@@ -175,7 +179,7 @@ class ClientSeeder extends Seeder
                     'initial_weight' => 68, 'initial_height' => 172, 'target_weight' => 65, 'goal_type' => GoalTypeEnum::BODY_SHAPING,
                 ],
                 'lifestyle' => [
-                    'activity_level' => ClientActivityLevelEnum::MODERATE, 'sleep_hours' => 8, 'water_intake' => '3 Litre',
+                    'activity_level' => ClientActivityLevelEnum::MODERATE, 'sleep_hours' => 8, 'water_intake' => '3',
                     'smoking_status' => ClientSmokingStatusEnum::NON_SMOKER, 'alcohol_consumption' => ClientAlcoholConsumptionEnum::NONE,
                     'extra_notes' => 'Spor salonunda düzenli ağırlık antrenmanları yapıyor.',
                 ]
@@ -183,8 +187,8 @@ class ClientSeeder extends Seeder
             [
                 'first_name' => 'Kerem',
                 'last_name' => 'Yıldırım',
-                'email' => 'kerem.yildirim@mail.com',
-                'phone' => '05426789012',
+                'email' => 'kerem.yildirim@example.com',
+                'phone' => '(500) 000 00 06',
                 'occupation' => 'Pazarlama Uzmanı',
                 'age' => 38,
                 'gender' => GenderEnum::MALE,
@@ -206,7 +210,7 @@ class ClientSeeder extends Seeder
                     'initial_weight' => 82, 'initial_height' => 178, 'target_weight' => 85, 'goal_type' => GoalTypeEnum::MUSCLE_GAIN,
                 ],
                 'lifestyle' => [
-                    'activity_level' => ClientActivityLevelEnum::MODERATE, 'sleep_hours' => 6, 'water_intake' => '2 Litre',
+                    'activity_level' => ClientActivityLevelEnum::MODERATE, 'sleep_hours' => 6, 'water_intake' => '2',
                     'smoking_status' => ClientSmokingStatusEnum::NON_SMOKER, 'alcohol_consumption' => ClientAlcoholConsumptionEnum::OCCASIONAL,
                     'extra_notes' => 'Haftada 3 gün fitness yapıyor.',
                 ]
@@ -214,8 +218,8 @@ class ClientSeeder extends Seeder
             [
                 'first_name' => 'Selin',
                 'last_name' => 'Aksoy',
-                'email' => 'selin.aksoy@mail.com',
-                'phone' => '05077890123',
+                'email' => 'selin.aksoy@example.com',
+                'phone' => '(500) 000 00 07',
                 'occupation' => 'Öğretmen',
                 'age' => 25,
                 'gender' => GenderEnum::FEMALE,
@@ -237,7 +241,7 @@ class ClientSeeder extends Seeder
                     'initial_weight' => 55, 'initial_height' => 168, 'target_weight' => 55, 'goal_type' => GoalTypeEnum::HEALTHY_NUTRITION,
                 ],
                 'lifestyle' => [
-                    'activity_level' => ClientActivityLevelEnum::LIGHT, 'sleep_hours' => 7, 'water_intake' => '2.5 Litre',
+                    'activity_level' => ClientActivityLevelEnum::LIGHT, 'sleep_hours' => 7, 'water_intake' => '2.5',
                     'smoking_status' => ClientSmokingStatusEnum::NON_SMOKER, 'alcohol_consumption' => ClientAlcoholConsumptionEnum::NONE,
                     'extra_notes' => 'Okulda sürekli hareket halinde.',
                 ]
@@ -245,8 +249,8 @@ class ClientSeeder extends Seeder
             [
                 'first_name' => 'Emre',
                 'last_name' => 'Can',
-                'email' => 'emre.can@mail.com',
-                'phone' => '05308901234',
+                'email' => 'emre.can@example.com',
+                'phone' => '(500) 000 00 08',
                 'occupation' => 'Serbest Çalışan Grafiker',
                 'age' => 29,
                 'gender' => GenderEnum::MALE,
@@ -268,7 +272,7 @@ class ClientSeeder extends Seeder
                     'initial_weight' => 75, 'initial_height' => 185, 'target_weight' => 75, 'goal_type' => GoalTypeEnum::HEALTHY_NUTRITION,
                 ],
                 'lifestyle' => [
-                    'activity_level' => ClientActivityLevelEnum::SEDENTARY, 'sleep_hours' => 8, 'water_intake' => '2 Litre',
+                    'activity_level' => ClientActivityLevelEnum::SEDENTARY, 'sleep_hours' => 8, 'water_intake' => '2',
                     'smoking_status' => ClientSmokingStatusEnum::NON_SMOKER, 'alcohol_consumption' => ClientAlcoholConsumptionEnum::OCCASIONAL,
                     'extra_notes' => 'Hafta sonları bilgisayar oyunları oynuyor.',
                 ]
@@ -276,8 +280,8 @@ class ClientSeeder extends Seeder
             [
                 'first_name' => 'Funda',
                 'last_name' => 'Tekin',
-                'email' => 'funda.tekin@mail.com',
-                'phone' => '05449012345',
+                'email' => 'funda.tekin@example.com',
+                'phone' => '(500) 000 00 09',
                 'occupation' => 'Finans Analisti',
                 'age' => 58,
                 'gender' => GenderEnum::FEMALE,
@@ -299,7 +303,7 @@ class ClientSeeder extends Seeder
                     'initial_weight' => 78, 'initial_height' => 160, 'target_weight' => 75, 'goal_type' => GoalTypeEnum::HEALTHY_NUTRITION,
                 ],
                 'lifestyle' => [
-                    'activity_level' => ClientActivityLevelEnum::LIGHT, 'sleep_hours' => 7, 'water_intake' => '1.8 Litre',
+                    'activity_level' => ClientActivityLevelEnum::LIGHT, 'sleep_hours' => 7, 'water_intake' => '1.8',
                     'smoking_status' => ClientSmokingStatusEnum::NON_SMOKER, 'alcohol_consumption' => ClientAlcoholConsumptionEnum::NONE,
                     'extra_notes' => 'Her sabah 30 dakika tempolu yürüyüş yapıyor.',
                 ]
@@ -307,8 +311,8 @@ class ClientSeeder extends Seeder
             [
                 'first_name' => 'Murat',
                 'last_name' => 'Şahin',
-                'email' => 'murat.sahin@mail.com',
-                'phone' => '05330123456',
+                'email' => 'murat.sahin@example.com',
+                'phone' => '(500) 000 00 10',
                 'occupation' => 'Elektrik Mühendisi',
                 'age' => 41,
                 'gender' => GenderEnum::MALE,
@@ -330,7 +334,7 @@ class ClientSeeder extends Seeder
                     'initial_weight' => 88, 'initial_height' => 183, 'target_weight' => 83, 'goal_type' => GoalTypeEnum::WEIGHT_LOSS,
                 ],
                 'lifestyle' => [
-                    'activity_level' => ClientActivityLevelEnum::VERY_ACTIVE, 'sleep_hours' => 6.5, 'water_intake' => '3 Litre',
+                    'activity_level' => ClientActivityLevelEnum::VERY_ACTIVE, 'sleep_hours' => 6.5, 'water_intake' => '3',
                     'smoking_status' => ClientSmokingStatusEnum::NON_SMOKER, 'alcohol_consumption' => ClientAlcoholConsumptionEnum::OCCASIONAL,
                     'extra_notes' => 'Düzenli olarak futbol ve basketbol oynuyor.',
                 ]

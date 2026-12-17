@@ -157,6 +157,11 @@ php artisan migrate
 php artisan db:seed
 ```
 
+Fills the whole site: content, images, working hours and demo clients/payments/appointments. It never touches users or roles, never overwrites existing records, and can be run again safely. Demo records are skipped for any table that already has data.
+
+- Site content only, without demo clients and payments: `php artisan db:seed --class=SiteSeeder`
+- The calendar is attached to the `super_admin` user, so run it again after step 8 if that user did not exist yet.
+
 ### 8. Set Up Filament Shield (Roles & Permissions)
 
 ```bash

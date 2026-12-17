@@ -2,36 +2,36 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
+use Database\Seeders\Concerns\FindsDietitian;
 use Illuminate\Database\Seeder;
 use Zap\Facades\Zap;
 
 class NewYearBlockSeeder extends Seeder
 {
+    use FindsDietitian;
+
     /**
-     * Yılbaşı gününü müsaitlik takviminde blokla.
+     * Gelecek yılbaşı gününü müsaitlik takviminde blokla.
      */
     public function run(): void
     {
-        $dietitian = User::role('super_admin')->first();
+        $dietitian = $this->dietitian();
 
-        if (!$dietitian) {
-            $this->command->info('Super admin kullanıcı bulunamadı. Seeder atlandı.');
+        if (! $dietitian) {
             return;
         }
 
-        // 2026 Yılbaşı günü (1 Ocak 2026) - Sadece tek gün
-        $this->command->info('Yılbaşı günü bloklama yapılıyor...');
+        $newYear = today()->addYear()->startOfYear()->format('Y-m-d');
+
+        if ($dietitian->blockedSchedules()->whereDate('start_date', $newYear)->exists()) {
+            return;
+        }
 
         Zap::for($dietitian)
             ->named('Yılbaşı Tatili')
             ->blocked()
-            ->from('2026-01-01')
+            ->from($newYear) // bitişi olmayan tek seferlik blok yalnızca o günü kapatır
             ->addPeriod('00:00', '23:59')
             ->save();
-
-        $this->command->info('✅ 1 Ocak 2026 (Yılbaşı) başarıyla bloklandı.');
-        $this->command->info('');
-        $this->command->info('🎉 Yılbaşı günü müsaitlik takviminde bloklandı!');
     }
 }

@@ -3,11 +3,13 @@
 namespace Database\Seeders;
 
 use App\Models\Service;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use Database\Seeders\Concerns\AttachesSeedImages;
 use Illuminate\Database\Seeder;
 
 class ServiceSeeder extends Seeder
 {
+    use AttachesSeedImages;
+
     /**
      * Run the database seeds.
      */
@@ -30,7 +32,7 @@ class ServiceSeeder extends Seeder
             ',
                 'order' => 1,
                 'status' => true,
-                'image' => 'services/kilo-kontrolu.jpg',
+                'image' => 'hizmet-kilo-kontrolu.jpg',
                 'seo_title' => 'Kilo Kontrolü - Diyetisyen Hizmeti',
                 'seo_description' => 'Kilo verme ve kilo alma süreçlerinde uzman diyetisyen danışmanlığı.',
             ],
@@ -50,7 +52,7 @@ class ServiceSeeder extends Seeder
             ',
                 'order' => 2,
                 'status' => true,
-                'image' => 'services/sporcu-beslenmesi.jpg',
+                'image' => 'hizmet-sporcu-beslenmesi.jpg',
                 'seo_title' => 'Sporcu Beslenmesi - Performans Diyeti',
                 'seo_description' => 'Sporculara özel enerji ve performans odaklı beslenme planları.',
             ],
@@ -70,7 +72,7 @@ class ServiceSeeder extends Seeder
             ',
                 'order' => 3,
                 'status' => true,
-                'image' => 'services/gebelik-beslenmesi.jpg',
+                'image' => 'hizmet-gebelik-emzirme.jpg',
                 'seo_title' => 'Gebelik ve Emzirme Dönemi Beslenmesi',
                 'seo_description' => 'Anne ve bebek sağlığı için gebelik ve emzirme döneminde doğru beslenme.',
             ],
@@ -90,14 +92,63 @@ class ServiceSeeder extends Seeder
             ',
                 'order' => 4,
                 'status' => true,
-                'image' => 'services/kronik-hastalik.jpg',
+                'image' => 'hizmet-kronik-hastaliklar.jpg',
                 'seo_title' => 'Kronik Hastalıklarda Beslenme',
                 'seo_description' => 'Kronik rahatsızlıkları olan bireyler için sağlıklı beslenme çözümleri.',
             ],
+            [
+                'name' => 'Çocuk ve Ergen Beslenmesi',
+                'description' => 'Büyüme çağındaki çocuklar için aileyle birlikte yürütülen beslenme desteği.',
+                'content' => '
+                <h2>Büyüme Çağında Doğru Beslenme</h2>
+                <p>Çocukluk ve ergenlikte kazanılan beslenme alışkanlıkları yetişkinliğe taşınır. Bu dönemde amaç kısıtlamak değil; büyümeyi destekleyen, çocuğun severek uygulayabileceği bir düzen kurmaktır.</p>
+                <h3>Hangi Konularda Destek Veriyoruz?</h3>
+                <ul>
+                    <li>Yaşa göre büyüme ve gelişmenin takibi</li>
+                    <li>Seçici yeme davranışı ve yeni besinlere alıştırma</li>
+                    <li>Okul beslenme çantası ve ara öğün planlaması</li>
+                    <li>Çocukluk çağında kilo yönetimi</li>
+                </ul>
+                <p>Görüşmelere ailenin katılması, evdeki düzenin de plana uyum sağlaması açısından önemlidir.</p>
+            ',
+                'order' => 5,
+                'status' => true,
+                'image' => 'hizmet-cocuk-ergen.jpg',
+                'seo_title' => 'Çocuk ve Ergen Beslenmesi',
+                'seo_description' => 'Çocuklar ve ergenler için büyümeyi destekleyen, aileyle birlikte yürütülen beslenme danışmanlığı.',
+            ],
+            [
+                'name' => 'Online Diyet Danışmanlığı',
+                'slug' => 'online-diyet-danismanligi',
+                'description' => 'Görüntülü görüşme ile bulunduğunuz yerden beslenme danışmanlığı.',
+                'content' => '
+                <h2>Nerede Olursanız Olun Danışmanlık Alın</h2>
+                <p>Online danışmanlıkta süreç yüz yüze görüşmeyle aynı adımları izler: değerlendirme, kişisel plan ve düzenli takip. Tek fark, görüşmelerin görüntülü yapılmasıdır.</p>
+                <h3>Süreç Nasıl İşliyor?</h3>
+                <ul>
+                    <li>Randevu sayfasından size uygun tarih ve saati seçersiniz.</li>
+                    <li>Görüşmeden önce sağlık bilgilerinizi ve varsa tahlillerinizi paylaşırsınız.</li>
+                    <li>Görüntülü görüşmede hedefiniz belirlenir ve planınız hazırlanır.</li>
+                    <li>Kontrol görüşmeleriyle ilerlemeniz takip edilir.</li>
+                </ul>
+                <p>Yoğun çalışanlar, şehir dışında veya yurt dışında yaşayanlar için pratik bir seçenektir.</p>
+            ',
+                'order' => 6,
+                'status' => true,
+                'image' => 'hizmet-online-danismanlik.jpg',
+                'seo_title' => 'Online Diyet Danışmanlığı',
+                'seo_description' => 'Görüntülü görüşme ile kişiye özel beslenme planı ve düzenli takip. Bulunduğunuz yerden online diyetisyen desteği.',
+            ],
         ];
 
-        collect($services)->each(function ($service) {
-            Service::query()->create($service);
-        });
+        foreach ($services as $data) {
+            // Görseller medya kütüphanesinden okunur; "image" sütunu kullanılmıyor.
+            $image = $data['image'];
+            unset($data['image']);
+
+            $service = Service::query()->firstOrCreate(['name' => $data['name']], $data);
+
+            $this->attachImage($service, $image, 'images');
+        }
     }
 }

@@ -76,6 +76,6 @@ class MealCategorySeeder extends Seeder
                 'status' => true,
                 'order' => 11,
             ],
-        ])->each(fn($category) => MealCategory::query()->create($category));
+        ])->each(fn($category) => MealCategory::query()->firstOrCreate(['name' => $category['name']], $category));
     }
 }

@@ -2,123 +2,68 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
-use App\Services\BookAppointmentService;
+use Database\Seeders\Concerns\FindsDietitian;
 use Illuminate\Database\Seeder;
+use Zap\Facades\Zap;
 
 class DietitianScheduleSeeder extends Seeder
 {
+    use FindsDietitian;
+
     /**
-     * Diyetisyen için örnek müsaitlik ve randevu verileri oluştur.
+     * Bugünden gelecek yılın sonuna kadar çalışma saatlerini tanımlar.
+     *
+     * Öğle arası ayrı bir blok olarak eklenmez: haftalık bloklar o günün tamamını kapatıyor.
+     * Bunun yerine sabah ve öğleden sonra iki ayrı saat aralığı verilir.
      */
     public function run(): void
     {
-        $dietitian = User::role('super_admin')->first();
+        $dietitian = $this->dietitian();
 
-        if (!$dietitian) {
-            $this->command->info('Super admin kullanıcı bulunamadı. Seeder atlandı.');
+        if (! $dietitian) {
             return;
         }
 
-        $service = new BookAppointmentService($dietitian);
+        $hasCurrentSchedule = $dietitian->availabilitySchedules()
+            ->where('is_active', true)
+            ->where(fn ($query) => $query->whereNull('end_date')->orWhereDate('end_date', '>=', today()))
+            ->exists();
 
-        // 1. Hafta içi çalışma saatlerini tanımla (09:00-12:00, 14:00-17:00)
-        $this->command->info('Çalışma saatleri tanımlanıyor...');
+        if ($hasCurrentSchedule) {
+            $this->command?->info('Geçerli bir çalışma takvimi zaten var, atlandı.');
 
-        // Sabah mesaisi
-        $service->setupAvailability(
-            days: ['monday', 'tuesday', 'wednesday', 'thursday', 'friday'],
-            startTime: '09:00',
-            endTime: '12:00'
-        );
+            return;
+        }
 
-        // Öğleden sonra mesaisi
-        $service->setupAvailability(
-            days: ['monday', 'tuesday', 'wednesday', 'thursday', 'friday'],
-            startTime: '14:00',
-            endTime: '17:00'
-        );
+        $weekdays = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday'];
 
-        $this->command->info('✅ Çalışma saatleri tanımlandı.');
+        // Zap bir takvimi en fazla 365 gün ve bugünden ileri kabul ettiği için yıllara bölünür.
+        $ranges = [
+            [today(), today()->endOfYear()],
+            [today()->addYear()->startOfYear(), today()->addYear()->endOfYear()],
+        ];
 
-        // 2. Öğle arasını blokla
-        $this->command->info('Öğle arası bloklama yapılıyor...');
+        foreach ($ranges as [$start, $end]) {
+            $range = [$start->format('Y-m-d'), $end->format('Y-m-d')];
 
-        $service->blockTime(
-            name: 'Öğle Arası',
-            startTime: '12:00',
-            endTime: '14:00',
-            days: ['monday', 'tuesday', 'wednesday', 'thursday', 'friday']
-        );
+            Zap::for($dietitian)
+                ->named("Hafta İçi Çalışma Saatleri ({$start->year})")
+                ->availability()
+                ->between(...$range)
+                ->addPeriod('09:00', '12:00')
+                ->addPeriod('14:00', '18:00')
+                ->weekly($weekdays)
+                ->withMetadata(['session_duration' => 45, 'buffer_time' => 15])
+                ->save();
 
-        $this->command->info('✅ Öğle arası bloklandı.');
-
-        // 3. Cumartesi yarım gün çalışma
-        $this->command->info('Cumartesi programı tanımlanıyor...');
-
-        $service->setupAvailability(
-            days: ['saturday'],
-            startTime: '10:00',
-            endTime: '13:00'
-        );
-
-        $this->command->info('✅ Cumartesi programı tanımlandı.');
-
-        // 4. Örnek randevular oluştur
-        $this->command->info('Örnek randevular oluşturuluyor...');
-
-        // Yarın için bir randevu
-        $tomorrow = now()->addDay()->format('Y-m-d');
-        $service->bookAppointment(
-            date: $tomorrow,
-            startTime: '10:00',
-            endTime: '11:00',
-            clientData: [
-                'name' => 'Ahmet Yılmaz',
-                'email' => 'ahmet@example.com',
-                'phone' => '5551234567',
-                'note' => 'İlk görüşme - kilo verme programı',
-                'status' => 'approved',
-            ]
-        );
-
-        // 2 gün sonra için bir randevu
-        $dayAfter = now()->addDays(2)->format('Y-m-d');
-        $service->bookAppointment(
-            date: $dayAfter,
-            startTime: '14:00',
-            endTime: '15:00',
-            clientData: [
-                'name' => 'Fatma Kaya',
-                'email' => 'fatma@example.com',
-                'phone' => '5559876543',
-                'note' => 'Kontrol randevusu',
-                'status' => 'pending',
-            ]
-        );
-
-        // 3 gün sonra için bir randevu
-        $threeDays = now()->addDays(3)->format('Y-m-d');
-        $service->bookAppointment(
-            date: $threeDays,
-            startTime: '09:00',
-            endTime: '10:00',
-            clientData: [
-                'name' => 'Mehmet Demir',
-                'email' => 'mehmet@example.com',
-                'phone' => '5554567890',
-                'note' => 'Sporcular için beslenme danışmanlığı',
-                'status' => 'approved',
-            ]
-        );
-
-        $this->command->info('✅ Örnek randevular oluşturuldu.');
-
-        $this->command->info('');
-        $this->command->info('🎉 Diyetisyen takvim verisi başarıyla oluşturuldu!');
-        $this->command->info('   - Hafta içi: 09:00-12:00 ve 14:00-17:00 müsaitlik');
-        $this->command->info('   - Cumartesi: 10:00-13:00 müsaitlik');
-        $this->command->info('   - Öğle arası: 12:00-14:00 bloklu');
-        $this->command->info('   - 3 adet örnek randevu');
+            Zap::for($dietitian)
+                ->named("Cumartesi Çalışma Saatleri ({$start->year})")
+                ->availability()
+                ->between(...$range)
+                ->addPeriod('10:00', '13:00')
+                ->weekly(['saturday'])
+                ->withMetadata(['session_duration' => 45, 'buffer_time' => 15])
+                ->save();
+        }
     }
 }
