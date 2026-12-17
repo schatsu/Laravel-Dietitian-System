@@ -13,8 +13,7 @@ class DietitianScheduleSeeder extends Seeder
     /**
      * Bugünden gelecek yılın sonuna kadar çalışma saatlerini tanımlar.
      *
-     * Öğle arası ayrı bir blok olarak eklenmez: haftalık bloklar o günün tamamını kapatıyor.
-     * Bunun yerine sabah ve öğleden sonra iki ayrı saat aralığı verilir.
+     * Öğle arası için ayrı bir blok gerekmez; sabah ve öğleden sonra iki ayrı saat aralığı verilir.
      */
     public function run(): void
     {

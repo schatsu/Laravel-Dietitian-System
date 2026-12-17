@@ -175,7 +175,8 @@ class CalendarWidget extends FullCalendarWidget
         return [
             CreateAction::make()
                 ->label('Randevu Oluştur')
-                ->modalHeading('Randevu Oluştur'),
+                ->modalHeading('Randevu Oluştur')
+                ->using(fn (array $data): Model => (new BookAppointmentService())->createFromForm($data)),
         ];
     }
 
@@ -184,6 +185,7 @@ class CalendarWidget extends FullCalendarWidget
         return [
             EditAction::make()
                 ->modalHeading('Randevuyu Düzenle')
+                ->using(fn (Schedule $record, array $data): Model => (new BookAppointmentService())->updateFromForm($record, $data))
                 ->mountUsing(function ($form, $record, array $arguments) {
                     $scheduleId = $arguments['event']['id'] ?? $record?->id ?? null;
                     $schedule = Schedule::with('periods')->find((int) $scheduleId);
@@ -253,7 +255,7 @@ class CalendarWidget extends FullCalendarWidget
                             ->required()
                             ->reactive()
                             ->native(false)
-                            ->minDate(now())
+                            ->minDate(today())
                             ->afterStateUpdated(fn (callable $set) => $set('time_slot', null)),
 
                         Select::make('time_slot')
@@ -264,35 +266,13 @@ class CalendarWidget extends FullCalendarWidget
                             ->reactive()
                             ->options(function (callable $get, $record) {
                                 $date = $get('appointment_date');
-                                $currentSlot = $get('time_slot');
 
-                                if (!$date) {
-                                    // Eğer sadece mevcut slot varsa onu göster
-                                    if ($currentSlot) {
-                                        return [$currentSlot => str_replace('-', ' - ', $currentSlot)];
-                                    }
-                                    return [];
-                                }
-
-                                $service = new BookAppointmentService();
-                                // native(false) ile gelen date'i sadece Y-m-d formatına çevir
-                                $dateFormatted = Carbon::parse($date)->format('Y-m-d');
-                                $slots = $service->getAvailableSlots($dateFormatted);
-
-                                $options = collect($slots)
-                                    ->filter(fn ($slot) => $slot['is_available'] ?? false)
-                                    ->mapWithKeys(fn ($slot) => [
-                                        $slot['start_time'] . '-' . $slot['end_time'] =>
-                                            $slot['start_time'] . ' - ' . $slot['end_time'],
-                                    ])
-                                    ->toArray();
-
-                                // Mevcut slotu da ekle (düzenleme modunda silinmesin)
-                                if ($currentSlot && !isset($options[$currentSlot])) {
-                                    $options[$currentSlot] = str_replace('-', ' - ', $currentSlot);
-                                }
-
-                                return $options;
+                                return $date
+                                    ? (new BookAppointmentService())->getSlotOptions(
+                                        Carbon::parse($date)->format('Y-m-d'),
+                                        $record instanceof Schedule ? $record : null,
+                                    )
+                                    : [];
                             }),
 
                         TextInput::make('metadata.client_name')

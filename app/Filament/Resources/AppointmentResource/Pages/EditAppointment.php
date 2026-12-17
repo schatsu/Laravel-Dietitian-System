@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\AppointmentResource\Pages;
 
 use App\Filament\Resources\AppointmentResource;
+use App\Services\BookAppointmentService;
 use Carbon\Carbon;
 use Filament\Actions;
 use Filament\Resources\Pages\EditRecord;
@@ -47,36 +48,7 @@ class EditAppointment extends EditRecord
 
     protected function handleRecordUpdate(Model $record, array $data): Model
     {
-        $timeSlot = $data['time_slot'] ?? null;
-
-        if ($timeSlot) {
-            [$startTime, $endTime] = explode('-', $timeSlot);
-            $startTime = Carbon::parse(trim($startTime))->timezone('Europe/Istanbul')->format('H:i:s');
-            $endTime = Carbon::parse(trim($endTime))->timezone('Europe/Istanbul')->format('H:i:s');
-
-            $record->periods()->delete();
-            $record->periods()->create([
-                'date' => $data['appointment_date'],
-                'start_time' => $startTime,
-                'end_time' => $endTime,
-                'is_available' => false,
-            ]);
-        }
-
-        $metadata = $data['metadata'] ?? [];
-        $record->update([
-            'name' => ($metadata['client_name'] ?? 'Randevu') . ' - Randevu',
-            'start_date' => $data['appointment_date'],
-            'metadata' => [
-                'client_name' => $metadata['client_name'] ?? null,
-                'client_email' => $metadata['client_email'] ?? null,
-                'client_phone' => $metadata['client_phone'] ?? null,
-                'note' => $metadata['note'] ?? null,
-                'status' => $metadata['status'] ?? 'pending',
-            ],
-        ]);
-
-        return $record;
+        return (new BookAppointmentService())->updateFromForm($record, $data);
     }
 
     protected function getRedirectUrl(): string

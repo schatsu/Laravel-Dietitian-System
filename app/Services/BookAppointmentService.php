@@ -5,6 +5,8 @@ namespace App\Services;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Collection as SupportCollection;
+use Illuminate\Support\Facades\DB;
 use Zap\Facades\Zap;
 use Zap\Models\Schedule;
 
@@ -79,36 +81,9 @@ class BookAppointmentService
 
         $slots = $this->dietitian->getBookableSlots($date, $duration, $buffer);
 
-        $carbonDate = Carbon::parse($date);
-        $dayOfWeek = strtolower($carbonDate->format('l'));
         $istanbulNow = now('Europe/Istanbul');
         $isToday = $date === $istanbulNow->format('Y-m-d');
-
-        $isDateBlocked = $this->dietitian->blockedSchedules()
-            ->where('is_active', true)
-            ->get()
-            ->contains(function ($schedule) use ($date, $dayOfWeek) {
-                $startDate = $schedule->start_date instanceof Carbon
-                    ? $schedule->start_date->format('Y-m-d')
-                    : substr($schedule->start_date, 0, 10);
-                $endDate = $schedule->end_date instanceof Carbon
-                    ? $schedule->end_date->format('Y-m-d')
-                    : ($schedule->end_date ? substr($schedule->end_date, 0, 10) : null);
-
-                if ($schedule->is_recurring && $schedule->frequency === 'weekly') {
-                    $blockedDays = $schedule->frequency_config['days'] ?? [];
-                    if (in_array($dayOfWeek, $blockedDays)) {
-                        return ($date >= $startDate && (!$endDate || $date <= $endDate));
-                    }
-                }
-
-                // Bitiş tarihi girilmemiş tek seferlik blok yalnızca o günü kapatır.
-                if (!$schedule->is_recurring) {
-                    return $date >= $startDate && $date <= ($endDate ?? $startDate);
-                }
-
-                return false;
-            });
+        $blockedHours = $this->getBlockedHours($date);
 
         $existingAppointments = $this->dietitian->appointmentSchedules()
             ->with('periods')
@@ -125,7 +100,7 @@ class BookAppointmentService
             })
             ->toArray();
 
-        $processedSlots = array_map(function ($slot) use ($existingAppointments, $isDateBlocked, $isToday, $istanbulNow) {
+        $processedSlots = array_map(function ($slot) use ($existingAppointments, $blockedHours, $isToday, $istanbulNow) {
             $startTime = substr($slot['start_time'], 0, 5);
             $endTime = substr($slot['end_time'], 0, 5);
             $slotKey = $startTime . '-' . $endTime;
@@ -134,13 +109,17 @@ class BookAppointmentService
 
             $isPast = $isToday && ($startTime < $istanbulNow->format('H:i'));
 
+            $isBlocked = $blockedHours->contains(
+                fn (array $hours) => $startTime < $hours['end'] && $endTime > $hours['start']
+            );
+
             return [
                 'start_time' => $startTime,
                 'end_time'   => $endTime,
                 'is_booked'  => $isBooked,
                 'is_past'    => $isPast,
-                'is_blocked' => $isDateBlocked,
-                'available'  => !$isDateBlocked && !$isBooked && !$isPast,
+                'is_blocked' => $isBlocked,
+                'available'  => !$isBlocked && !$isBooked && !$isPast,
             ];
         }, $slots);
 
@@ -149,6 +128,52 @@ class BookAppointmentService
         });
 
         return $processedSlots;
+    }
+
+    /**
+     * Verilen günde geçerli blokların kapattığı saat aralıkları.
+     */
+    protected function getBlockedHours(string $date): SupportCollection
+    {
+        return $this->dietitian->blockedSchedules()
+            ->active()
+            ->forDate($date)
+            ->with('periods')
+            ->get()
+            // Bitiş tarihi girilmemiş tek seferlik blok yalnızca başladığı günü kapatır.
+            ->filter(fn (Schedule $schedule) => $schedule->is_recurring
+                || $schedule->end_date
+                || $schedule->start_date->format('Y-m-d') === $date)
+            ->flatMap(fn (Schedule $schedule) => $schedule->periods->isEmpty()
+                // Saat aralığı girilmemiş blok günün tamamını kapatır.
+                ? [['start' => '00:00', 'end' => '24:00']]
+                : $schedule->periods->map(fn ($period) => [
+                    'start' => substr($period->start_time, 0, 5),
+                    'end' => substr($period->end_time, 0, 5),
+                ]));
+    }
+
+    /**
+     * Paneldeki saat seçimi için müsait saatler. Düzenlenen randevunun kendi saati de listede kalır.
+     *
+     * @return array<string, string>
+     */
+    public function getSlotOptions(string $date, ?Schedule $appointment = null): array
+    {
+        $slots = collect($this->getAvailableSlots($date))
+            ->where('available', true)
+            ->map(fn (array $slot) => $slot['start_time'] . '-' . $slot['end_time']);
+
+        $period = $appointment?->periods->first();
+
+        if ($period && Carbon::parse($period->date)->format('Y-m-d') === $date) {
+            $slots->push(substr($period->start_time, 0, 5) . '-' . substr($period->end_time, 0, 5));
+        }
+
+        return $slots->unique()
+            ->sort()
+            ->mapWithKeys(fn (string $slot) => [$slot => str_replace('-', ' - ', $slot)])
+            ->all();
     }
 
     public function getSessionSettings(): array
@@ -199,6 +224,61 @@ class BookAppointmentService
                 'status' => $clientData['status'] ?? 'pending',
             ])
             ->save();
+    }
+
+    /**
+     * Panel formundan (randevu sayfası veya takvim) gelen veriyle randevu oluşturur.
+     */
+    public function createFromForm(array $data): Schedule
+    {
+        [$startTime, $endTime] = explode('-', $data['time_slot']);
+
+        return $this->bookAppointment(
+            Carbon::parse($data['appointment_date'])->format('Y-m-d'),
+            trim($startTime),
+            trim($endTime),
+            [
+                'name' => $data['metadata']['client_name'],
+                'email' => $data['metadata']['client_email'] ?? null,
+                'phone' => $data['metadata']['client_phone'] ?? null,
+                'note' => $data['metadata']['note'] ?? null,
+                'status' => $data['metadata']['status'] ?? 'pending',
+            ]
+        );
+    }
+
+    /**
+     * Panel formundan (randevu sayfası veya takvim) gelen veriyle randevuyu ve saatini günceller.
+     */
+    public function updateFromForm(Schedule $appointment, array $data): Schedule
+    {
+        [$startTime, $endTime] = explode('-', $data['time_slot']);
+        $date = Carbon::parse($data['appointment_date'])->format('Y-m-d');
+        $metadata = $data['metadata'] ?? [];
+
+        return DB::transaction(function () use ($appointment, $date, $startTime, $endTime, $metadata) {
+            $appointment->periods()->delete();
+            $appointment->periods()->create([
+                'date' => $date,
+                'start_time' => trim($startTime),
+                'end_time' => trim($endTime),
+                'is_available' => false,
+            ]);
+
+            $appointment->update([
+                'name' => ($metadata['client_name'] ?? 'Randevu') . ' - Randevu',
+                'start_date' => $date,
+                'metadata' => [
+                    'client_name' => $metadata['client_name'] ?? null,
+                    'client_email' => $metadata['client_email'] ?? null,
+                    'client_phone' => $metadata['client_phone'] ?? null,
+                    'note' => $metadata['note'] ?? null,
+                    'status' => $metadata['status'] ?? 'pending',
+                ],
+            ]);
+
+            return $appointment;
+        });
     }
 
     public function cancelAppointment(int $scheduleId): bool

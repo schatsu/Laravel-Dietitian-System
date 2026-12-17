@@ -60,42 +60,16 @@ class AppointmentResource extends Resource
                                 ->native(false)
                                 ->placeholder('Randevu Saati Seçiniz')
                                 ->disabled(fn (callable $get) => !$get('appointment_date'))
-                                ->options(function (callable $get) {
+                                ->options(function (callable $get, ?Schedule $record) {
                                     $date = $get('appointment_date');
-                                    if (!$date) {
-                                        return [];
-                                    }
-                                    $formattedDate = Carbon::parse($date)->timezone('Europe/Istanbul')->format('Y-m-d');
-                                    $service = new BookAppointmentService();
-                                    $slots = $service->getAvailableSlots($formattedDate);
 
-                                    return collect($slots)
-                                        ->sortBy('start_time')
-                                        ->filter(fn ($slot) => $slot['is_available'] ?? false)
-                                        ->mapWithKeys(fn ($slot) => [
-                                            $slot['start_time'] . '-' . $slot['end_time'] =>
-                                                $slot['start_time'] . ' - ' . $slot['end_time'],
-                                        ])
-                                        ->toArray();
-                                })
-                                ->disableOptionWhen(function (string $value, callable $get) {
-                                    $date = $get('appointment_date');
-                                    if (!$date) return false;
-
-                                    $istanbulNow = now('Europe/Istanbul');
-                                    $formattedDate = Carbon::parse($date)->timezone('Europe/Istanbul')->format('Y-m-d');
-
-                                    if ($formattedDate === $istanbulNow->format('Y-m-d')) {
-                                        $startTime = str($value)->before('-')->toString();
-
-                                        return $startTime < $istanbulNow->format('H:i');
-                                    }
-
-                                    return false;
+                                    return $date
+                                        ? (new BookAppointmentService())->getSlotOptions(Carbon::parse($date)->format('Y-m-d'), $record)
+                                        : [];
                                 })
                                 ->helperText(fn (callable $get) =>
                                 $get('appointment_date')
-                                    ? 'Geçmiş saatler otomatik olarak devre dışı bırakılır.'
+                                    ? 'Yalnızca müsait saatler listelenir.'
                                     : 'Önce tarih seçin'
                                 ),
 
