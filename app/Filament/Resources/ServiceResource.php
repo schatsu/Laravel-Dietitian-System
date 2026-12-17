@@ -47,7 +47,7 @@ class ServiceResource extends Resource
                                             }),
 
                                         Forms\Components\TextInput::make('slug')
-                                            ->label('Slug')
+                                            ->label('URL Uzantısı (Slug)')
                                             ->unique(ignoreRecord: true)
                                             ->required()
                                             ->maxLength(255),
@@ -128,7 +128,7 @@ class ServiceResource extends Resource
                     ->label('Hizmet Adı')
                     ->searchable(),
                 Tables\Columns\TextColumn::make('slug')
-                    ->label('Slug')
+                    ->label('URL Uzantısı (Slug)')
                     ->searchable(),
                 Tables\Columns\IconColumn::make('status')
                     ->label('Yayında mı?')

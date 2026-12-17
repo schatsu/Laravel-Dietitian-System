@@ -33,7 +33,7 @@ class DietProgramResource extends Resource
     protected static ?int $navigationSort = 1;
     protected static ?string $navigationLabel = 'Diyet Programları';
     protected static ?string $modelLabel = 'Diyet Programı';
-    protected static ?string $pluralModelLabel = 'Diyet Programı';
+    protected static ?string $pluralModelLabel = 'Diyet Programları';
     protected static SubNavigationPosition $subNavigationPosition = SubNavigationPosition::Top;
 
     public static function form(Form $form): Form
@@ -91,11 +91,11 @@ class DietProgramResource extends Resource
                 Tables\Columns\TextColumn::make('start_date')
                 ->sortable()
                 ->label('Başlangıç Tarihi')
-                ->date('Y-m-d'),
+                ->date('d.m.Y'),
                 Tables\Columns\TextColumn::make('target_date')
                     ->sortable()
                     ->label('Hedef Tarihi')
-                    ->date('Y-m-d'),
+                    ->date('d.m.Y'),
                 Tables\Columns\TextColumn::make('status')
                     ->label('Durum')
                     ->formatStateUsing(fn(DietProgramStatusEnum $state) => $state->label())

@@ -43,7 +43,7 @@ class CategoryResource extends Resource
                                         $set("slug", Str::slug($state));
                                     }),
                                 Forms\Components\TextInput::make('slug')
-                                    ->label('Slug')
+                                    ->label('URL Uzantısı (Slug)')
                                     ->required()
                                     ->unique(ignoreRecord: true)
                                     ->maxLength(255),
@@ -86,7 +86,7 @@ class CategoryResource extends Resource
                     ->label('Kategori Adı')
                     ->searchable(),
                 Tables\Columns\TextColumn::make('slug')
-                    ->label('Slug')
+                    ->label('URL Uzantısı (Slug)')
                     ->searchable(),
                 Tables\Columns\TextColumn::make('order')
                     ->label('Sıra')

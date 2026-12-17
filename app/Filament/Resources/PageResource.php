@@ -40,7 +40,7 @@ class PageResource extends Resource
                                         $set("slug", Str::slug($state));
                                     }),
                                 Forms\Components\TextInput::make('slug')
-                                    ->label( 'Slug')
+                                    ->label('URL Uzantısı (Slug)')
                                     ->required()
                                     ->maxLength(255),
                             ]),
@@ -93,7 +93,7 @@ class PageResource extends Resource
                     ->label('Başlık')
                     ->searchable(),
                 Tables\Columns\TextColumn::make('slug')
-                    ->label('Slug')
+                    ->label('URL Uzantısı (Slug)')
                     ->searchable(),
                 Tables\Columns\TextColumn::make('order')
                     ->label('Sıra')

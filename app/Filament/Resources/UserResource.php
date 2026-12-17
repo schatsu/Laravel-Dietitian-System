@@ -49,7 +49,7 @@ class UserResource extends Resource
                             ->maxLength(255),
 
                         DateTimePicker::make('email_verified_at')
-                            ->placeholder(now())
+                            ->placeholder(now()->format('d.m.Y H:i'))
                             ->locale('tr')
                             ->timezone('Europe/Istanbul')
                             ->defaultFocusedDate(now())
@@ -78,7 +78,7 @@ class UserResource extends Resource
                                 if (!auth()->user()->hasRole('super_admin')) {
                                     $query->where('name', '!=', 'super_admin');
                                 }
-                                return $query->pluck('name', 'id');
+                                return $query->pluck('name', 'id')->map(fn (string $name): string => RoleResource::getRoleLabel($name));
                             }),
                     ]),
                 ])
@@ -108,6 +108,7 @@ class UserResource extends Resource
                 Tables\Columns\TextColumn::make('roles.name')
                     ->label('Roller')
                     ->badge()
+                    ->formatStateUsing(fn (string $state): string => RoleResource::getRoleLabel($state))
                     ->separator(', ')
                     ->sortable(),
 

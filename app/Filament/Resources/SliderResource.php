@@ -21,6 +21,7 @@ class SliderResource extends Resource
     protected static ?string $navigationGroup = 'Site';
     protected static ?string $navigationLabel = 'Slider';
     protected static ?string $modelLabel = 'Slider';
+    protected static ?string $pluralModelLabel = 'Slider Görselleri';
 
     protected static ?string $navigationIcon = 'heroicon-o-photo';
 
@@ -28,7 +29,7 @@ class SliderResource extends Resource
     {
         return $form
             ->schema([
-                Forms\Components\Section::make('Yeni Slider Ekle')
+                Forms\Components\Section::make('Slider Bilgileri')
                     ->schema([
                         Forms\Components\Grid::make()
                             ->schema([
@@ -41,7 +42,7 @@ class SliderResource extends Resource
                                         $set("slug", Str::slug($state));
                                     }),
                                 Forms\Components\TextInput::make('slug')
-                                    ->label('Slug')
+                                    ->label('URL Uzantısı (Slug)')
                                     ->required()
                                     ->maxLength(255),
                                 Forms\Components\Textarea::make('description')
@@ -56,7 +57,7 @@ class SliderResource extends Resource
                                     ->maxSize(4096)
                                     ->required(),
                                 Forms\Components\TextInput::make('link')
-                                    ->label('Link')
+                                    ->label('Bağlantı')
                                     ->maxLength(255),
                                 Forms\Components\TextInput::make('order')
                                     ->label('Sıra')
@@ -85,10 +86,10 @@ class SliderResource extends Resource
                     ->label('Başlık')
                     ->searchable(),
                 Tables\Columns\TextColumn::make('slug')
-                    ->label('Slug')
+                    ->label('URL Uzantısı (Slug)')
                     ->searchable(),
                 Tables\Columns\TextColumn::make('link')
-                    ->label('Link')
+                    ->label('Bağlantı')
                     ->copyable()
                     ->searchable(),
                 Tables\Columns\TextColumn::make('order')

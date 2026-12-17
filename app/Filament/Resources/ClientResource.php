@@ -32,7 +32,7 @@ class ClientResource extends Resource
     protected static ?int $navigationSort = 1;
     protected static ?string $navigationLabel = 'Danışan Takibi';
     protected static ?string $modelLabel = 'Danışan';
-    protected static ?string $pluralModelLabel = 'Danışan';
+    protected static ?string $pluralModelLabel = 'Danışanlar';
 
     public static function form(Form $form): Form
     {
@@ -132,7 +132,7 @@ class ClientResource extends Resource
                                         ->defaultItems(1)
                                         ->live()
                                         ->itemLabel(fn(array $state): ?string => $state['medications'] ?? null)
-                                        ->addActionLabel('İlaçla Ekle')->collapsed(),
+                                        ->addActionLabel('İlaç Ekle')->collapsed(),
                                     Forms\Components\Repeater::make('allergies')
                                         ->label('Alerjileri')
                                         ->schema([
@@ -297,7 +297,7 @@ class ClientResource extends Resource
                     Tables\Actions\EditAction::make(),
                     Tables\Actions\DeleteAction::make(),
                     Tables\Actions\Action::make('download_pdf')
-                        ->label('PDF')
+                        ->label('PDF İndir')
                         ->icon('heroicon-o-arrow-down-tray')
                         ->action(function ($record) {
                             $pdf = Pdf::loadView('client-report.follow-up-report', ['client' => $record]);

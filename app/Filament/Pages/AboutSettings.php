@@ -70,7 +70,7 @@ class AboutSettings extends Page implements HasForms
                                     ->maxLength(255),
 
                                 TextInput::make('slug')
-                                    ->label('Slug')
+                                    ->label('URL Uzantısı (Slug)')
                                     ->required()
                                     ->maxLength(255),
 

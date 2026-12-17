@@ -10,8 +10,8 @@ enum GenderEnum: string
     public function label(): string
     {
         return match ($this) {
-            self::MALE => 'Kadın',
-            self::FEMALE => 'Erkek',
+            self::MALE => 'Erkek',
+            self::FEMALE => 'Kadın',
         };
     }
 

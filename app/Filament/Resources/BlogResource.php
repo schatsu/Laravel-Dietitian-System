@@ -45,7 +45,7 @@ class BlogResource extends Resource
                                     }),
 
                                 Forms\Components\TextInput::make('slug')
-                                    ->label('Slug')
+                                    ->label('URL Uzantısı (Slug)')
                                     ->maxLength(255)
                                     ->unique(ignoreRecord: true),
                             ]),
@@ -158,7 +158,7 @@ class BlogResource extends Resource
                     ->searchable(),
 
                 Tables\Columns\TextColumn::make('slug')
-                    ->label('Slug')
+                    ->label('URL Uzantısı (Slug)')
                     ->toggleable(isToggledHiddenByDefault: true)
                     ->searchable(),
 

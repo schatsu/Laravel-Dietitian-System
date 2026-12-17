@@ -15,6 +15,8 @@ use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
 use Illuminate\Contracts\Support\Arrayable;
+use Illuminate\Contracts\Support\Htmlable;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\HtmlString;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Unique;
@@ -98,7 +100,7 @@ class RoleResource extends Resource implements HasShieldPermissions
                 Tables\Columns\TextColumn::make('name')
                     ->weight('font-medium')
                     ->label(__('filament-shield::filament-shield.column.name'))
-                    ->formatStateUsing(fn ($state): string => Str::headline($state))
+                    ->formatStateUsing(fn ($state): string => static::getRoleLabel($state))
                     ->searchable(),
                 Tables\Columns\TextColumn::make('guard_name')
                     ->badge()
@@ -130,6 +132,23 @@ class RoleResource extends Resource implements HasShieldPermissions
             ->bulkActions([
                 Tables\Actions\DeleteBulkAction::make(),
             ]);
+    }
+
+    /**
+     * Rol adları koddaki yetki kontrollerinde kullanıldığı için değişmez, yalnızca ekranda Türkçe gösterilir.
+     */
+    public static function getRoleLabel(string $name): string
+    {
+        return match ($name) {
+            'super_admin' => 'Süper Yönetici',
+            'panel_user' => 'Panel Kullanıcısı',
+            default => Str::headline($name),
+        };
+    }
+
+    public static function getRecordTitle(?Model $record): string | Htmlable | null
+    {
+        return $record ? static::getRoleLabel($record->name) : static::getModelLabel();
     }
 
     public static function getRelations(): array

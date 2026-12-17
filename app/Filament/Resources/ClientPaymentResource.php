@@ -30,7 +30,7 @@ class ClientPaymentResource extends Resource
     protected static ?int $navigationSort = 2;
     protected static ?string $navigationLabel = 'Danışan Ödemeleri';
     protected static ?string $modelLabel = 'Ödeme';
-    protected static ?string $pluralModelLabel = 'Ödeme';
+    protected static ?string $pluralModelLabel = 'Ödemeler';
 
     public static function form(Form $form): Form
     {
@@ -49,7 +49,7 @@ class ClientPaymentResource extends Resource
                                     ->required(),
                                 Forms\Components\DatePicker::make('session_date')
                                     ->label('Seans Tarihi')
-                                    ->placeholder(Carbon::today()->format('Y-m-d'))
+                                    ->placeholder(Carbon::today()->format('d.m.Y'))
                                     ->locale('tr')
                                     ->timezone('Europe/Istanbul')
                                     ->defaultFocusedDate(now())
@@ -70,7 +70,7 @@ class ClientPaymentResource extends Resource
                                     ->required(),
                                 Forms\Components\DatePicker::make('payment_date')
                                     ->label('Ödeme Tarihi')
-                                    ->placeholder(Carbon::today()->format('Y-m-d'))
+                                    ->placeholder(Carbon::today()->format('d.m.Y'))
                                     ->locale('tr')
                                     ->timezone('Europe/Istanbul')
                                     ->defaultFocusedDate(now())
@@ -106,12 +106,12 @@ class ClientPaymentResource extends Resource
 
                 Tables\Columns\TextColumn::make('session_date')
                     ->label('Seans Tarihi')
-                    ->date('d/m/Y')
+                    ->date('d.m.Y')
                     ->sortable(),
 
                 Tables\Columns\TextColumn::make('payment_date')
                     ->label('Ödeme Tarihi')
-                    ->date('d/m/Y')
+                    ->date('d.m.Y')
                     ->sortable(),
 
                 Tables\Columns\TextColumn::make('amount')
